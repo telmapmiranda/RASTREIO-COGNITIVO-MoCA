@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rastreio Cognitivo — Winmotional × Mais Cérebro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+:root {
+  --terracota:#C4745A; --terracota-light:#E8C4B8;
+  --sage:#7A9E8E; --sage-light:#C8DDD6;
+  --navy:#2C3E50; --navy-light:#4A6278;
+  --cream:#FAF7F4; --border:#E8E0D8;
+  --text:#2A2A2A; --muted:#7A7A7A;
+  --sh:0 2px 16px rgba(44,62,80,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;font-size:14px}
+
+/* NAV */
+.nav{background:var(--navy);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:200}
+.brand{font-family:'Raleway',sans-serif;font-weight:700;color:#fff;font-size:.93rem;letter-spacing:.05em}
+.brand span{color:var(--terracota-light)}
+.tabs{display:flex}
+.tab{height:56px;padding:0 1.1rem;display:flex;align-items:center;color:rgba(255,255,255,.55);font-size:.78rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.04em;text-transform:uppercase}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;border-bottom-color:var(--terracota)}
+
+/* PAGES */
+.page{display:none;padding:1.5rem;max-width:920px;margin:0 auto}
+.page.active{display:block}
+.ph{margin-bottom:1.25rem}
+.ph h2{font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy)}
+.ph p{font-size:.82rem;color:var(--muted);margin-top:.2rem}
+
+/* CARDS */
+.card{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1.1rem;box-shadow:var(--sh);border:1px solid var(--border)}
+.ch{display:flex;align-items:center;gap:.65rem;margin-bottom:1.1rem;padding-bottom:.9rem;border-bottom:1px solid var(--border)}
+.dico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ch h3{font-family:'Raleway',sans-serif;font-weight:600;font-size:.9rem;color:var(--navy)}
+.ch .mx{margin-left:auto;font-size:.75rem;color:var(--muted);background:var(--cream);padding:3px 10px;border-radius:20px}
+
+/* FORM */
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.85rem}
+@media(max-width:580px){.fg2,.fg3{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:.3rem}
+.fg label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fg input,.fg select,.fg textarea{border:1.5px solid var(--border);border-radius:7px;padding:.55rem .8rem;font-family:'Instrument Sans',sans-serif;font-size:.88rem;color:var(--text);background:#fff;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--navy)}
+.fg textarea{resize:vertical;min-height:65px}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+
+/* SCORE ROWS */
+.sr{display:flex;align-items:center;justify-content:space-between;padding:.55rem 0;border-bottom:1px solid #F5F1EC}
+.sr:last-child{border-bottom:none}
+.sl{font-size:.83rem;flex:1}
+.sl small{display:block;color:var(--muted);font-size:.73rem;margin-top:1px}
+.sc{display:flex;align-items:center;gap:.45rem}
+.sb{width:26px;height:26px;border:1.5px solid var(--border);background:#fff;border-radius:6px;cursor:pointer;font-size:.95rem;color:var(--navy);display:flex;align-items:center;justify-content:center;transition:all .15s;font-weight:700}
+.sb:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sv{width:32px;text-align:center;font-weight:700;font-size:.95rem;color:var(--navy)}
+.sm{font-size:.75rem;color:var(--muted);min-width:26px;text-align:right}
+
+/* TOTAL BAR */
+.tbar{background:var(--navy);color:#fff;padding:.9rem 1.4rem;border-radius:10px;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.tbar .lbl{font-family:'Raleway',sans-serif;font-weight:600;font-size:.88rem}
+.tbar .sub{font-size:.74rem;opacity:.6;margin-top:2px}
+.tbar .num{font-family:'Raleway',sans-serif;font-size:1.75rem;font-weight:700}
+.tbar .num span{font-size:.95rem;font-weight:400;opacity:.7}
+.badge{padding:3px 12px;border-radius:20px;font-size:.76rem;font-weight:700;letter-spacing:.02em}
+.b-ok{background:rgba(122,158,142,.22);color:#2A6B58}
+.b-brd{background:rgba(232,184,75,.22);color:#8A6200}
+.b-def{background:rgba(196,116,90,.22);color:#8A2E14}
+
+/* NORM CARD */
+.norm-row{display:flex;align-items:center;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid #F5F1EC;gap:.5rem}
+.norm-row:last-child{border-bottom:none}
+.norm-domain{font-size:.83rem;font-weight:500;flex:1}
+.norm-vals{display:flex;align-items:center;gap:.6rem}
+.norm-score{font-size:.88rem;font-weight:700;color:var(--navy);min-width:30px;text-align:center}
+.norm-ref{font-size:.76rem;color:var(--muted);min-width:70px}
+.norm-z{font-size:.78rem;font-weight:700;min-width:52px;text-align:right}
+.z-ok{color:#2A6B58}
+.z-brd{color:#8A6200}
+.z-def{color:#8A2E14}
+
+/* PROFILE VISUAL */
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:.65rem}
+@media(max-width:640px){.pgrid{grid-template-columns:repeat(3,1fr)}}
+.pd{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.barcont{width:100%;height:130px;background:#F5F1EC;border-radius:6px;position:relative;overflow:visible;display:flex;flex-direction:column;justify-content:flex-end}
+.barfill{width:100%;border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.4,0,.2,1);position:relative}
+.barfill.ok{background:var(--sage)}
+.barfill.brd{background:#E8B84B}
+.barfill.def{background:var(--terracota)}
+.barpct{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap;color:var(--text)}
+.tline{position:absolute;width:100%;height:1.5px;left:0}
+.dname{font-size:.7rem;text-align:center;color:var(--navy);font-weight:600;letter-spacing:.02em;line-height:1.3}
+.draw{font-size:.76rem;color:var(--muted);font-weight:500}
+.legend{display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:.9rem}
+.li{display:flex;align-items:center;gap:.35rem;font-size:.76rem;color:var(--muted)}
+.ld{width:9px;height:9px;border-radius:50%}
+
+/* NORMATIVE CALLOUT */
+.norm-note{background:#F0F4F8;border:1px solid #D0DCE8;border-radius:8px;padding:.75rem 1rem;font-size:.78rem;color:var(--navy-light);line-height:1.6;margin-top:.85rem}
+.norm-note strong{color:var(--navy)}
+
+/* REPORT */
+.rhead{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem}
+.rtitle{font-family:'Raleway',sans-serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.rsub{font-size:.82rem;color:var(--muted);margin-top:.2rem}
+.rbrand{font-family:'Raleway',sans-serif;font-size:.78rem;font-weight:700;color:var(--terracota);letter-spacing:.1em;text-transform:uppercase;text-align:right}
+.rbrand .rs{font-size:.69rem;color:var(--muted);font-family:'Instrument Sans',sans-serif;font-weight:400;letter-spacing:normal;text-transform:none}
+.st{font-family:'Raleway',sans-serif;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--terracota);margin:1.25rem 0 .65rem}
+.itable{width:100%;border-collapse:collapse}
+.itable td{padding:.45rem 0;font-size:.84rem;border-bottom:1px solid #F0EBE4}
+.itable td:first-child{color:var(--muted);font-weight:500;width:38%}
+.dtable{width:100%;border-collapse:collapse}
+.dtable th{text-align:left;padding:.55rem .7rem;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--border);background:var(--cream)}
+.dtable td{padding:.6rem .7rem;font-size:.83rem;border-bottom:1px solid #F5F1EC}
+.dtable tr:hover td{background:#FAFAF8}
+.spill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:700}
+.obs{background:var(--cream);border-left:3px solid var(--sage);padding:.9rem 1.1rem;border-radius:0 8px 8px 0;font-size:.84rem;line-height:1.7;color:var(--text);white-space:pre-wrap;min-height:55px}
+.obs[contenteditable]{outline:none;cursor:text}
+.obs[contenteditable]:focus{border-left-color:var(--navy)}
+
+/* BUTTONS */
+.btn{padding:.6rem 1.35rem;border-radius:8px;border:none;font-family:'Instrument Sans',sans-serif;font-weight:600;font-size:.84rem;cursor:pointer;transition:all .2s;letter-spacing:.02em}
+.btn-p{background:var(--navy);color:#fff}
+.btn-p:hover{background:var(--navy-light)}
+.btn-s{background:var(--terracota);color:#fff}
+.btn-s:hover{background:#B5654B}
+.btn-o{background:transparent;color:var(--navy);border:1.5px solid var(--border)}
+.btn-o:hover{border-color:var(--navy)}
+.brow{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1.1rem}
+
+@media print{
+  .nav,.brow,#pg-dados,#pg-scores,#pg-perfil{display:none!important}
+  .page{display:block!important;padding:0}
+  .card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">mais<span>cérebro</span><span style="opacity:.35;margin:0 8px;font-weight:300">×</span>winmotional</div>
+  <div class="tabs">
+    <div class="tab active" data-p="dados">Dados</div>
+    <div class="tab" data-p="scores">Pontuação</div>
+    <div class="tab" data-p="perfil">Perfil</div>
+    <div class="tab" data-p="relatorio">Relatório</div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════ DADOS -->
+<div id="pg-dados" class="page active">
+  <div class="ph"><h2>Identificação</h2><p>Dados do participante e contexto da avaliação</p></div>
+  <div class="card">
+    <div class="ch"><div class="dico" style="background:#EEF3F1">👤</div><h3>Participante</h3></div>
+    <div class="fg2">
+      <div class="fg"><label>Nome</label><input id="nome" type="text" placeholder="Nome completo"></div>
+      <div class="fg"><label>Data de Nascimento</label><input id="nasc" type="date"></div>
+      <div class="fg"><label>Escolaridade (anos)</label><input id="esc" type="number" min="0" max="30" placeholder="ex: 15"></div>
+      <div class="fg"><label>Profissão / Função</label><input id="prof" type="text" placeholder="ex: Gestora de Projeto"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="dico" style="background:#F5EEE9">📋</div><h3>Avaliação</h3></div>
+    <div class="fg2">
+      <div class="fg"><label>Data da Avaliação</label><input id="dataAval" type="date"></div>
+      <div class="fg"><label>Duração (min)</label><input id="dur" type="number" placeholder="ex: 20"></div>
+      <div class="fg"><label>Avaliador(a)</label><input id="aval" type="text" placeholder="Nome"></div>
+      <div class="fg"><label>Instrumento</label>
+        <select id="instr">
+          <option>MoCA (Freitas et al., 2010)</option>
+          <option>MoCA + TMT-A/B</option>
+          <option>MoCA + TMT + Fluências</option>
+          <option>ACE-III</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="fg"><label>Queixas / Contexto Clínico</label><textarea id="queixas" placeholder="Queixas subjetivas, contexto de referenciação, observações relevantes..."></textarea></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ SCORES -->
+<div id="pg-scores" class="page">
+  <div class="ph"><h2>Pontuação MoCA</h2><p>Cotação segundo Freitas et al. (2010) — validação portuguesa</p></div>
+  <div class="tbar">
+    <div><div class="lbl">Total MoCA</div><div class="sub">Máximo: 30 pontos</div></div>
+    <div style="display:flex;align-items:center;gap:.85rem">
+      <div class="num" id="tot-num">0 <span>/ 30</span></div>
+      <div class="badge" id="tot-badge">—</div>
+    </div>
+  </div>
+  <div id="norm-summary" class="card" style="margin-bottom:1.1rem">
+    <div class="ch"><div class="dico" style="background:#EEF3F1">📐</div><h3>Comparação Normativa</h3><div class="mx" id="norm-group-label">—</div></div>
+    <div id="norm-rows"></div>
+    <div class="norm-note" id="norm-note-text">Introduza a <strong>idade</strong> e a <strong>escolaridade</strong> no separador Dados para ativar a comparação normativa (Freitas et al., 2010).</div>
+  </div>
+  <div id="dom-container"></div>
+</div>
+
+<!-- ══════════════════════════════════════ PERFIL -->
+<div id="pg-perfil" class="page">
+  <div class="ph"><h2>Perfil Cognitivo</h2><p>Representação visual por domínio — normativos Freitas et al. (2010)</p></div>
+  <div class="card">
+    <div class="ch"><div class="dico" style="background:#EEF3F1">📊</div><h3>Desempenho relativo à norma</h3><div class="mx">z-score por domínio</div></div>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:var(--sage)"></div>≥ −1 DP (Normal)</div>
+      <div class="li"><div class="ld" style="background:#E8B84B"></div>−1.5 a −1 DP (Limítrofe)</div>
+      <div class="li"><div class="ld" style="background:var(--terracota)"></div>≤ −1.5 DP (Défice)</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="dico" style="background:#F5EEE9">🎯</div><h3>Síntese — Pontos Fortes e Áreas de Atenção</h3></div>
+    <div style="margin-bottom:.5rem"><div class="st" style="margin-top:0">Pontos Fortes (≥ −1 DP)</div><div id="pf-strong" style="display:flex;flex-wrap:wrap;gap:.4rem"></div></div>
+    <div style="margin-bottom:.5rem"><div class="st">Limítrofe (−1.5 a −1 DP)</div><div id="pf-brd" style="display:flex;flex-wrap:wrap;gap:.4rem"></div></div>
+    <div><div class="st">Áreas de Atenção (≤ −1.5 DP)</div><div id="pf-def" style="display:flex;flex-wrap:wrap;gap:.4rem"></div></div>
+    <div style="display:flex;justify-content:center;padding-top:1.25rem">
+      <canvas id="radar" width="340" height="290"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ RELATÓRIO -->
+<div id="pg-relatorio" class="page">
+  <div class="card">
+    <div class="rhead">
+      <div><div class="rtitle">Relatório de Rastreio Cognitivo</div><div class="rsub">Avaliação Neuropsicológica Breve — Winmotional</div></div>
+      <div class="rbrand">Mais Cérebro<br><span class="rs">Neuropsicologia Preventiva</span></div>
+    </div>
+
+    <div class="st" style="margin-top:0">Identificação</div>
+    <table class="itable">
+      <tr><td>Participante</td><td id="r-nome">—</td></tr>
+      <tr><td>Data de Nascimento</td><td id="r-nasc">—</td></tr>
+      <tr><td>Escolaridade</td><td id="r-esc">—</td></tr>
+      <tr><td>Profissão / Função</td><td id="r-prof">—</td></tr>
+      <tr><td>Data da Avaliação</td><td id="r-data">—</td></tr>
+      <tr><td>Instrumento</td><td id="r-instr">—</td></tr>
+      <tr><td>Avaliador(a)</td><td id="r-aval">—</td></tr>
+      <tr><td>Duração</td><td id="r-dur">—</td></tr>
+    </table>
+
+    <div class="st">Resultado Global</div>
+    <div class="tbar" style="margin-bottom:0">
+      <div><div class="lbl">Pontuação Total MoCA</div><div class="sub" id="r-norm-ref-total">—</div></div>
+      <div style="display:flex;align-items:center;gap:.85rem">
+        <div class="num" id="r-total">0 <span>/ 30</span></div>
+        <div class="badge" id="r-badge">—</div>
+      </div>
+    </div>
+
+    <div class="st">Resultados por Domínio</div>
+    <table class="dtable">
+      <thead><tr><th>Domínio</th><th>Bruto</th><th>Máx</th><th>Norma M±DP</th><th>z</th><th>Classificação</th></tr></thead>
+      <tbody id="r-tbody"></tbody>
+    </table>
+
+    <div class="st">Perfil Visual</div>
+    <div class="pgrid" id="r-pgrid" style="margin-bottom:.75rem"></div>
+
+    <div class="st">Queixas / Contexto Inicial</div>
+    <div class="obs" id="r-queixas">—</div>
+
+    <div class="st">Interpretação Clínica</div>
+    <div class="obs" id="r-interp" contenteditable="true" style="border-left-color:var(--terracota)">Clique para editar — introduza aqui a interpretação clínica dos resultados, considerando o perfil normativo por domínio, o contexto individual e os fatores moduladores relevantes.</div>
+
+    <div class="st">Recomendações</div>
+    <div class="obs" id="r-rec" contenteditable="true" style="border-left-color:var(--navy)">Clique para editar — introduza as recomendações específicas para o participante.</div>
+
+    <div class="st">Nota Metodológica</div>
+    <div class="obs" style="font-size:.77rem;color:var(--muted);border-left-color:var(--border)">Este documento constitui um rastreio neuropsicológico breve, não sendo equivalente a uma avaliação neuropsicológica completa. Os resultados devem ser interpretados no contexto clínico individual, considerando escolaridade, estado emocional, fadiga e colaboração. Em caso de resultados sugestivos de défice cognitivo, recomenda-se encaminhamento para avaliação neuropsicológica aprofundada.
+
+Normativos: Freitas, S., Simões, M.R., Marôco, J., Alves, L. &amp; Santana, I. (2012). Normative data for the MoCA in a Portuguese sample. Archives of Clinical Neuropsychology, 27, 514–526.
+Instrumento: <span id="r-nota-instr">—</span>  |  Avaliador(a): <span id="r-nota-aval">—</span>  |  Data: <span id="r-nota-data">—</span></div>
+
+    <div class="brow">
+      <button class="btn btn-p" onclick="window.print()">🖨 Imprimir / PDF</button>
+      <button class="btn btn-o" onclick="copyText()">📋 Copiar Texto</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   NORMATIVE DATA — Freitas et al. (2010/2012)
+   Tables 4 & 5 from uploaded article image
+   Domains: EF=Executive Function, VS=Visuo-Spatial,
+            MEM=Memory, ATT=Attention/Conc/WM,
+            LANG=Language, ORI=Orientation
+   ══════════════════════════════════════════════════════════════ */
+
+// normData[ageGroup][eduGroup] = { total:{m,sd}, EF:{m,sd}, VS:{m,sd}, MEM:{m,sd}, ATT:{m,sd}, LANG:{m,sd}, ORI:{m,sd} }
+// ageGroups: '25-39','40-49','50-59','60-69','70-79','80+'
+// eduGroups: 'P'(1-4),'M'(5-9),'H'(10-12),'U'(>12)
+
+const normData = {
+  '25-39':{
+    P:  {total:{m:24.17,sd:2.229}, EF:{m:3.17,sd:1.169}, VS:{m:3.33,sd:1.211}, MEM:{m:3.83,sd:1.169}, ATT:{m:4.83,sd:1.941}, LANG:{m:5.50,sd:.837}, ORI:{m:6.00,sd:.000}},
+    M:  {total:{m:27.42,sd:1.893}, EF:{m:3.67,sd:.661},  VS:{m:3.80,sd:.484},  MEM:{m:4.37,sd:.890},  ATT:{m:5.50,sd:.820},  LANG:{m:5.57,sd:.857}, ORI:{m:6.00,sd:.000}},
+    H:  {total:{m:28.50,sd:1.542}, EF:{m:3.47,sd:.861},  VS:{m:3.74,sd:.618},  MEM:{m:3.82,sd:1.086}, ATT:{m:5.68,sd:.535},  LANG:{m:5.21,sd:1.067},ORI:{m:5.97,sd:.171}},
+    U:  {total:{m:28.82,sd:1.522}, EF:{m:3.42,sd:.683},  VS:{m:3.87,sd:.343},  MEM:{m:4.08,sd:.941},  ATT:{m:5.68,sd:.525},  LANG:{m:5.32,sd:.933}, ORI:{m:6.00,sd:.000}},
+  },
+  '40-49':{
+    P:  {total:{m:23.50,sd:2.921}, EF:{m:2.25,sd:1.000}, VS:{m:3.06,sd:.854},  MEM:{m:3.25,sd:.931},  ATT:{m:3.25,sd:.931},  LANG:{m:4.13,sd:1.147},ORI:{m:5.94,sd:.250}},
+    M:  {total:{m:26.13,sd:2.702}, EF:{m:3.25,sd:.967},  VS:{m:3.40,sd:.940},  MEM:{m:4.00,sd:1.026}, ATT:{m:4.25,sd:1.020}, LANG:{m:4.65,sd:1.099},ORI:{m:5.95,sd:.224}},
+    H:  {total:{m:26.70,sd:1.750}, EF:{m:3.65,sd:.587},  VS:{m:3.60,sd:.598},  MEM:{m:3.55,sd:1.468}, ATT:{m:3.70,sd:1.559}, LANG:{m:5.30,sd:.657}, ORI:{m:6.00,sd:.000}},
+    U:  {total:{m:29.07,sd:.917},  EF:{m:3.86,sd:.363},  VS:{m:4.00,sd:.000},  MEM:{m:4.57,sd:.756},  ATT:{m:4.57,sd:.756},  LANG:{m:5.64,sd:.497}, ORI:{m:6.00,sd:.000}},
+  },
+  '50-59':{
+    P:  {total:{m:23.10,sd:3.267}, EF:{m:2.11,sd:1.234}, VS:{m:2.96,sd:.924},  MEM:{m:3.20,sd:1.431}, ATT:{m:3.43,sd:1.399}, LANG:{m:3.99,sd:1.136},ORI:{m:5.99,sd:.120}},
+    M:  {total:{m:25.04,sd:3.240}, EF:{m:2.92,sd:.967},  VS:{m:3.29,sd:.848},  MEM:{m:3.42,sd:1.446}, ATT:{m:4.15,sd:1.127}, LANG:{m:4.85,sd:1.017},ORI:{m:5.94,sd:.416}},
+    H:  {total:{m:26.22,sd:2.354}, EF:{m:3.57,sd:.590},  VS:{m:3.70,sd:.470},  MEM:{m:3.22,sd:1.126}, ATT:{m:4.09,sd:1.240}, LANG:{m:5.35,sd:.714}, ORI:{m:6.00,sd:.000}},
+    U:  {total:{m:27.24,sd:2.420}, EF:{m:3.76,sd:.597},  VS:{m:3.72,sd:.737},  MEM:{m:3.44,sd:1.325}, ATT:{m:4.56,sd:1.417}, LANG:{m:5.68,sd:.748}, ORI:{m:5.92,sd:.277}},
+  },
+  '60-69':{
+    P:  {total:{m:22.04,sd:3.387}, EF:{m:1.96,sd:1.224}, VS:{m:2.47,sd:.955},  MEM:{m:3.07,sd:1.430}, ATT:{m:3.57,sd:1.337}, LANG:{m:4.19,sd:1.239},ORI:{m:5.86,sd:.375}},
+    M:  {total:{m:25.29,sd:3.172}, EF:{m:2.93,sd:1.047}, VS:{m:3.15,sd:.946},  MEM:{m:3.25,sd:1.312}, ATT:{m:4.13,sd:1.271}, LANG:{m:4.52,sd:1.074},ORI:{m:5.93,sd:.250}},
+    H:  {total:{m:25.41,sd:2.499}, EF:{m:3.53,sd:.776},  VS:{m:3.21,sd:.999},  MEM:{m:2.57,sd:1.410}, ATT:{m:4.66,sd:1.536}, LANG:{m:5.43,sd:.651}, ORI:{m:5.98,sd:.146}},
+    U:  {total:{m:26.15,sd:2.721}, EF:{m:3.71,sd:.576},  VS:{m:3.74,sd:.666},  MEM:{m:2.91,sd:1.764}, ATT:{m:4.85,sd:1.048}, LANG:{m:5.44,sd:.746}, ORI:{m:5.79,sd:.880}},
+  },
+  '70-79':{
+    P:  {total:{m:21.22,sd:4.094}, EF:{m:1.84,sd:1.161}, VS:{m:2.34,sd:1.047}, MEM:{m:2.59,sd:1.334}, ATT:{m:3.28,sd:1.450}, LANG:{m:3.84,sd:1.126},ORI:{m:5.91,sd:.288}},
+    M:  {total:{m:24.37,sd:3.946}, EF:{m:2.76,sd:1.078}, VS:{m:3.16,sd:.943},  MEM:{m:2.81,sd:1.685}, ATT:{m:3.90,sd:1.445}, LANG:{m:4.57,sd:1.192},ORI:{m:5.81,sd:.552}},
+    H:  {total:{m:24.62,sd:3.034}, EF:{m:3.00,sd:1.020}, VS:{m:3.46,sd:.761},  MEM:{m:2.58,sd:1.447}, ATT:{m:4.00,sd:1.766}, LANG:{m:5.08,sd:.935}, ORI:{m:5.88,sd:.431}},
+    U:  {total:{m:25.13,sd:2.322}, EF:{m:3.52,sd:.730},  VS:{m:3.43,sd:.843},  MEM:{m:2.43,sd:1.409}, ATT:{m:4.17,sd:1.527}, LANG:{m:5.35,sd:.573}, ORI:{m:5.96,sd:.209}},
+  },
+  '80+':{
+    P:  {total:{m:19.08,sd:4.516}, EF:{m:1.46,sd:.989},  VS:{m:2.04,sd:1.038}, MEM:{m:2.19,sd:1.721}, ATT:{m:3.62,sd:1.299}, LANG:{m:3.62,sd:1.329},ORI:{m:5.69,sd:.736}},
+    M:  {total:{m:25.60,sd:2.119}, EF:{m:2.75,sd:.707},  VS:{m:3.87,sd:.354},  MEM:{m:3.63,sd:1.768}, ATT:{m:4.88,sd:.835},  LANG:{m:3.75,sd:.886}, ORI:{m:5.88,sd:.354}},
+    H:  {total:{m:22.50,sd:3.536}, EF:{m:3.50,sd:.707},  VS:{m:3.00,sd:1.414}, MEM:{m:1.00,sd:.000},  ATT:{m:3.00,sd:2.828}, LANG:{m:4.00,sd:1.141},ORI:{m:6.00,sd:.000}},
+    U:  {total:{m:24.50,sd:3.416}, EF:{m:3.50,sd:.577},  VS:{m:3.25,sd:.500},  MEM:{m:3.00,sd:1.826}, ATT:{m:4.75,sd:.957},  LANG:{m:4.75,sd:1.500},ORI:{m:6.00,sd:.000}},
+  },
+};
+
+// Domain totals SD cutoffs from Table 4 (1SD, 1.5SD, 2SD below mean)
+// For total score, we use the normative table directly
+
+/* ══════════════════════════════════════════════════════════════
+   MOCA DOMAIN DEFINITIONS — Freitas et al. (2010)
+   EF=4, VS=4, MEM=5, ATT=6, LANG=5, ORI=6 → TOTAL=30
+   ══════════════════════════════════════════════════════════════ */
+const domains = [
+  {
+    id:'EF', name:'Função\nExecutiva', short:'F.Exec.', icon:'🔷', max:4,
+    desc:'TMT adaptado (1pt) + fluência verbal letra P (1pt) + abstração semântica ×2 (2pts)',
+    items:[
+      {id:'ef_tmt',  label:'TMT (A→B adaptado)',           max:1},
+      {id:'ef_flu',  label:'Fluência verbal (letra "P")',  max:1},
+      {id:'ef_abs1', label:'Abstração — trem / bicicleta', max:1},
+      {id:'ef_abs2', label:'Abstração — relógio / régua',  max:1},
+    ]
+  },
+  {
+    id:'VS', name:'Visuo-\nEspacial', short:'V.Esp.', icon:'🔺', max:4,
+    desc:'Relógio (3pts: contorno+números+ponteiros) + cubo 3D (1pt)',
+    items:[
+      {id:'vs_rel_c', label:'Relógio — contorno',   max:1},
+      {id:'vs_rel_n', label:'Relógio — números',    max:1},
+      {id:'vs_rel_p', label:'Relógio — ponteiros',  max:1},
+      {id:'vs_cubo',  label:'Cópia do cubo (3D)',   max:1},
+    ]
+  },
+  {
+    id:'MEM', name:'Memória', short:'Memória', icon:'🧠', max:5,
+    desc:'Evocação diferida de 5 palavras após 5 minutos (aprendizagem 2 ensaios, cotada evocação)',
+    items:[
+      {id:'mem_1', label:'Palavra 1 (evocação diferida)', max:1},
+      {id:'mem_2', label:'Palavra 2 (evocação diferida)', max:1},
+      {id:'mem_3', label:'Palavra 3 (evocação diferida)', max:1},
+      {id:'mem_4', label:'Palavra 4 (evocação diferida)', max:1},
+      {id:'mem_5', label:'Palavra 5 (evocação diferida)', max:1},
+    ]
+  },
+  {
+    id:'ATT', name:'Atenção\n/ MTrabalho', short:'Atenção', icon:'🎯', max:6,
+    desc:'Dígitos diretos (1pt) + dígitos inversos (1pt) + vigilância letra A (1pt) + subtração série 7s (3pts)',
+    items:[
+      {id:'att_dd',  label:'Dígitos — ordem direta',    max:1},
+      {id:'att_di',  label:'Dígitos — ordem inversa',   max:1},
+      {id:'att_vig', label:'Vigilância — letra "A"',    max:1},
+      {id:'att_s71', label:'Série de 7s — 1.ª subtração',max:1},
+      {id:'att_s72', label:'Série de 7s — 2.ª subtração',max:1},
+      {id:'att_s73', label:'Série de 7s — 3.ª/+ subtração corretas (até 3)',max:1},
+    ]
+  },
+  {
+    id:'LANG', name:'Linguagem', short:'Ling.', icon:'💬', max:5,
+    desc:'Nomeação 3 animais (3pts) + repetição 2 frases sintacticamente complexas (2pts)',
+    items:[
+      {id:'lang_n1', label:'Nomeação — leão',               max:1},
+      {id:'lang_n2', label:'Nomeação — rinoceronte',        max:1},
+      {id:'lang_n3', label:'Nomeação — camelo/dromedário',  max:1},
+      {id:'lang_r1', label:'Repetição frase 1',             max:1},
+      {id:'lang_r2', label:'Repetição frase 2',             max:1},
+    ]
+  },
+  {
+    id:'ORI', name:'Orientação', short:'Orient.', icon:'🧭', max:6,
+    desc:'Tempo: data (1pt) + mês (1pt) + ano (1pt) + dia da semana (1pt) | Espaço: local (1pt) + cidade (1pt)',
+    items:[
+      {id:'ori_data', label:'Data',          max:1},
+      {id:'ori_mes',  label:'Mês',           max:1},
+      {id:'ori_ano',  label:'Ano',           max:1},
+      {id:'ori_dia',  label:'Dia da semana', max:1},
+      {id:'ori_loc',  label:'Local',         max:1},
+      {id:'ori_cid',  label:'Cidade',        max:1},
+    ]
+  },
+];
+
+const scores = {};
+domains.forEach(d => d.items.forEach(it => scores[it.id] = 0));
+
+/* ── helpers ── */
+function getAge(){
+  const nasc = document.getElementById('nasc').value;
+  if(!nasc) return null;
+  const today = new Date(), b = new Date(nasc);
+  let age = today.getFullYear() - b.getFullYear();
+  if(today < new Date(today.getFullYear(), b.getMonth(), b.getDate())) age--;
+  return age;
+}
+function getEduCode(escStr){
+  const e = parseInt(escStr);
+  if(isNaN(e)) return null;
+  if(e<=4) return 'P';
+  if(e<=9) return 'M';
+  if(e<=12) return 'H';
+  return 'U';
+}
+function getAgeGroup(age){
+  if(age<40) return '25-39';
+  if(age<50) return '40-49';
+  if(age<60) return '50-59';
+  if(age<70) return '60-69';
+  if(age<80) return '70-79';
+  return '80+';
+}
+function getNorm(){
+  const age = getAge();
+  const esc = document.getElementById('esc').value;
+  const edu = getEduCode(esc);
+  if(!age || !edu) return null;
+  const ag = getAgeGroup(age);
+  return {data: normData[ag][edu], ageGroup:ag, eduCode:edu, age, edu:parseInt(esc)};
+}
+function zScore(val, m, sd){
+  if(sd===0) return val>=m ? 0 : -99;
+  return (val-m)/sd;
+}
+function classifyZ(z){
+  if(z >= -1) return 'ok';
+  if(z >= -1.5) return 'brd';
+  return 'def';
+}
+function classifyZLabel(z){
+  if(z >= -1) return 'Normal';
+  if(z >= -1.5) return 'Limítrofe';
+  return 'Défice';
+}
+function domScore(d){ return d.items.reduce((s,it)=>s+(scores[it.id]||0),0); }
+function totalScore(){ return domains.reduce((s,d)=>s+domScore(d),0); }
+
+function fmtDate(ds){
+  if(!ds) return '—';
+  const [y,m,d]=ds.split('-');
+  return d&&m&&y ? `${d}/${m}/${y}` : '—';
+}
+
+/* ── render domain inputs ── */
+function renderDomainInputs(){
+  const cont = document.getElementById('dom-container');
+  cont.innerHTML='';
+  domains.forEach(d=>{
+    const mxTot = d.items.reduce((s,it)=>s+it.max,0);
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML=`
+      <div class="ch">
+        <div class="dico" style="background:#F5F1EC">${d.icon}</div>
+        <div>
+          <h3>${d.name.replace('\n',' ')}</h3>
+          <div style="font-size:.73rem;color:var(--muted);margin-top:1px">${d.desc}</div>
+        </div>
+        <div class="mx">Máx: ${mxTot}</div>
+      </div>
+      ${d.items.map(it=>`
+        <div class="sr">
+          <div class="sl">${it.label}<small>0–${it.max} pt</small></div>
+          <div class="sc">
+            <button class="sb" onclick="chScore('${it.id}',-1)">−</button>
+            <div class="sv" id="sv_${it.id}">0</div>
+            <button class="sb" onclick="chScore('${it.id}',1)">+</button>
+            <div class="sm">/ ${it.max}</div>
+          </div>
+        </div>`).join('')}`;
+    cont.appendChild(card);
+  });
+}
+renderDomainInputs();
+
+function chScore(id, delta){
+  const item = domains.flatMap(d=>d.items).find(it=>it.id===id);
+  scores[id] = Math.max(0, Math.min(item.max, (scores[id]||0)+delta));
+  document.getElementById('sv_'+id).textContent = scores[id];
+  updateAll();
+}
+
+/* ── normative summary in scores tab ── */
+function updateNormSummary(){
+  const norm = getNorm();
+  const rows = document.getElementById('norm-rows');
+  const note = document.getElementById('norm-note-text');
+  const glabel = document.getElementById('norm-group-label');
+
+  if(!norm){
+    rows.innerHTML='';
+    note.style.display='block';
+    glabel.textContent='—';
+    return;
+  }
+  note.style.display='none';
+
+  const eduLabel = {P:'Primária (1–4 anos)',M:'Básica (5–9 anos)',H:'Secundária (10–12 anos)',U:'Superior (>12 anos)'}[norm.eduCode];
+  glabel.textContent = `${norm.age} anos · ${eduLabel}`;
+
+  const total = totalScore();
+  const nd = norm.data;
+  const tZ = zScore(total, nd.total.m, nd.total.sd);
+  const tCls = classifyZ(tZ);
+
+  rows.innerHTML = domains.map(d=>{
+    const sc = domScore(d);
+    const n = nd[d.id];
+    const z = zScore(sc, n.m, n.sd);
+    const cls = classifyZ(z);
+    const zLabel = classifyZLabel(z);
+    const zCls = 'z-'+cls;
+    return `<div class="norm-row">
+      <div class="norm-domain">${d.icon} ${d.name.replace('\n',' ')}</div>
+      <div class="norm-vals">
+        <div class="norm-score">${sc}</div>
+        <div class="norm-ref">${n.m.toFixed(2)} ± ${n.sd.toFixed(2)}</div>
+        <div class="norm-z ${zCls}">z ${z>=0?'+':''}${z.toFixed(2)} · ${zLabel}</div>
+      </div>
+    </div>`;
+  }).join('') + `<div class="norm-row" style="border-top:1px solid var(--border);margin-top:.3rem;padding-top:.55rem;font-weight:700">
+    <div class="norm-domain">⚖️ Total MoCA</div>
+    <div class="norm-vals">
+      <div class="norm-score">${total}</div>
+      <div class="norm-ref">${nd.total.m.toFixed(2)} ± ${nd.total.sd.toFixed(2)}</div>
+      <div class="norm-z z-${tCls}">z ${tZ>=0?'+':''}${tZ.toFixed(2)} · ${classifyZLabel(tZ)}</div>
+    </div>
+  </div>`;
+}
+
+/* ── total bar ── */
+function updateTotalBar(){
+  const total = totalScore();
+  const norm = getNorm();
+  let label, cls;
+  if(norm){
+    const z = zScore(total, norm.data.total.m, norm.data.total.sd);
+    label = classifyZLabel(z);
+    cls = 'b-'+classifyZ(z);
+  } else {
+    // Fallback: Freitas global cutoffs (all ages/edu merged roughly)
+    if(total>=26){label='Sem Défice Aparente';cls='b-ok';}
+    else if(total>=18){label='Declínio Ligeiro';cls='b-brd';}
+    else{label='Défice Cognitivo';cls='b-def';}
+  }
+  ['tot-num','r-total'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=`${total} <span>/ 30</span>`;
+  });
+  ['tot-badge','r-badge'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent=label;el.className='badge '+cls;}
+  });
+  const rRef = document.getElementById('r-norm-ref-total');
+  if(rRef && norm){
+    rRef.textContent=`Norma: ${norm.data.total.m.toFixed(1)} ± ${norm.data.total.sd.toFixed(1)} (${norm.ageGroup} anos · ${norm.eduCode === 'P'?'Primária':norm.eduCode==='M'?'Básica (5-9)':norm.eduCode==='H'?'Secundária':'Superior'})`;
+  }
+}
+
+/* ── profile visual ── */
+function updateProfile(gridId){
+  const grid = document.getElementById(gridId);
+  if(!grid) return;
+  grid.innerHTML='';
+  const norm = getNorm();
+  const strong=[], brd=[], def=[];
+
+  domains.forEach(d=>{
+    const sc = domScore(d);
+    const max = d.max;
+    let pct, cls, labelText;
+    if(norm){
+      const z = zScore(sc, norm.data[d.id].m, norm.data[d.id].sd);
+      cls = classifyZ(z);
+      labelText = `z${z>=0?'+':''}${z.toFixed(1)}`;
+      // bar height proportional to % of max for visual clarity
+      pct = Math.max(0, Math.min(100, Math.round(sc/max*100)));
+    } else {
+      pct = Math.round(sc/max*100);
+      cls = pct>=75?'ok':pct>=50?'brd':'def';
+      labelText = pct+'%';
+    }
+    const barH = Math.max(3, Math.round(pct/100*118));
+    const t75 = Math.round(.75*118);
+    const t50 = Math.round(.50*118);
+
+    const el=document.createElement('div');
+    el.className='pd';
+    el.innerHTML=`
+      <div class="barcont">
+        <div class="tline" style="bottom:${t75}px;background:rgba(122,158,142,.5)"></div>
+        <div class="tline" style="bottom:${t50}px;background:rgba(232,184,75,.35)"></div>
+        <div class="barfill ${cls}" style="height:${barH}px">
+          <span class="barpct">${labelText}</span>
+        </div>
+      </div>
+      <div class="dname">${d.name}</div>
+      <div class="draw">${sc}/${max}</div>`;
+    grid.appendChild(el);
+
+    if(cls==='ok') strong.push(d.short);
+    else if(cls==='brd') brd.push(d.short);
+    else def.push(d.short);
+  });
+
+  if(gridId==='pgrid'){
+    renderTags('pf-strong', strong, '#C8DDD6','#2A6B58');
+    renderTags('pf-brd',    brd,    '#FDF0CC','#7A5C0A');
+    renderTags('pf-def',    def,    '#F5D5CC','#7A2F1E');
+    drawRadar();
+  }
+}
+
+function renderTags(elId, items, bg, color){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  el.innerHTML = items.length===0
+    ? '<span style="font-size:.78rem;color:var(--muted)">—</span>'
+    : items.map(n=>`<span style="background:${bg};color:${color};padding:3px 11px;border-radius:20px;font-size:.75rem;font-weight:700">${n}</span>`).join('');
+}
+
+/* ── radar ── */
+function drawRadar(){
+  const c=document.getElementById('radar'); if(!c) return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height,cx=W/2,cy=H/2+8,R=Math.min(W,H)/2-38,n=domains.length;
+  ctx.clearRect(0,0,W,H);
+  const norm=getNorm();
+  const angle=i=>(Math.PI*2*i/n)-Math.PI/2;
+  const vals = domains.map(d=>{
+    const sc=domScore(d);
+    if(norm){
+      const z=zScore(sc,norm.data[d.id].m,norm.data[d.id].sd);
+      // map z to 0-1: z=-3→0, z=0→0.5, z=+3→1
+      return Math.max(0,Math.min(1,(z+3)/6));
+    }
+    return sc/d.max;
+  });
+
+  // rings
+  [.25,.5,.75,1].forEach(r=>{
+    ctx.beginPath();
+    for(let i=0;i<n;i++){
+      const a=angle(i),x=cx+Math.cos(a)*R*r,y=cy+Math.sin(a)*R*r;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle=r===.5?'rgba(122,158,142,.4)':'rgba(0,0,0,.07)';
+    ctx.lineWidth=r===.5?1.5:1; ctx.stroke();
+  });
+  // z=0 ring (50% visual = midpoint)
+  // axes
+  for(let i=0;i<n;i++){
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(angle(i))*R,cy+Math.sin(angle(i))*R);
+    ctx.strokeStyle='rgba(0,0,0,.1)';ctx.lineWidth=1;ctx.stroke();
+  }
+  // fill
+  ctx.beginPath();
+  vals.forEach((v,i)=>{
+    const a=angle(i),x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle='rgba(44,62,80,.13)';ctx.fill();
+  ctx.strokeStyle='#2C3E50';ctx.lineWidth=2;ctx.stroke();
+  // points
+  vals.forEach((v,i)=>{
+    const a=angle(i),x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
+    const rawZ=norm?zScore(domScore(domains[i]),norm.data[domains[i].id].m,norm.data[domains[i].id].sd):0;
+    const cls=classifyZ(rawZ);
+    ctx.beginPath();ctx.arc(x,y,5.5,0,Math.PI*2);
+    ctx.fillStyle=cls==='ok'?'#7A9E8E':cls==='brd'?'#E8B84B':'#C4745A';
+    ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  });
+  // labels
+  ctx.font='600 10px "Instrument Sans",sans-serif';
+  ctx.fillStyle='#2C3E50';ctx.textAlign='center';
+  domains.forEach((d,i)=>{
+    const a=angle(i),x=cx+Math.cos(a)*(R+25),y=cy+Math.sin(a)*(R+25)+4;
+    ctx.fillText(d.short,x,y);
+  });
+  // center label
+  if(norm){
+    ctx.font='italic 9px "Instrument Sans",sans-serif';
+    ctx.fillStyle='var(--muted)';
+    ctx.fillText('linha = z 0 (média normativa)',cx,cy+R+36);
+  }
+}
+
+/* ── report domains table ── */
+function updateReportTable(){
+  const norm=getNorm();
+  const tbody=document.getElementById('r-tbody'); if(!tbody) return;
+  tbody.innerHTML='';
+  domains.forEach(d=>{
+    const sc=domScore(d);
+    let normStr='—',zStr='—',clsLabel='—',bg='#F5F5F5',col='#555';
+    if(norm){
+      const n=norm.data[d.id];
+      const z=zScore(sc,n.m,n.sd);
+      const cls=classifyZ(z);
+      normStr=`${n.m.toFixed(2)} ± ${n.sd.toFixed(2)}`;
+      zStr=`${z>=0?'+':''}${z.toFixed(2)}`;
+      clsLabel=classifyZLabel(z);
+      bg=cls==='ok'?'#C8DDD6':cls==='brd'?'#FDF0CC':'#F5D5CC';
+      col=cls==='ok'?'#2A6B58':cls==='brd'?'#7A5C0A':'#7A2F1E';
+    }
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${d.icon} ${d.name.replace('\n',' ')}</td>
+      <td style="font-weight:700;color:var(--navy)">${sc}</td>
+      <td style="color:var(--muted)">${d.max}</td>
+      <td style="color:var(--muted);font-size:.78rem">${normStr}</td>
+      <td style="font-weight:700">${zStr}</td>
+      <td><span class="spill" style="background:${bg};color:${col}">${clsLabel}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ── report identification ── */
+function updateReportInfo(){
+  const v=id=>document.getElementById(id)?.value||'—';
+  document.getElementById('r-nome').textContent=v('nome')||'—';
+  document.getElementById('r-nasc').textContent=fmtDate(v('nasc'));
+  const e=v('esc'); document.getElementById('r-esc').textContent=e!=='—'?e+' anos':'—';
+  document.getElementById('r-prof').textContent=v('prof')||'—';
+  document.getElementById('r-data').textContent=fmtDate(v('dataAval'));
+  document.getElementById('r-instr').textContent=v('instr');
+  document.getElementById('r-aval').textContent=v('aval')||'—';
+  const dur=v('dur'); document.getElementById('r-dur').textContent=dur!=='—'?dur+' min':'—';
+  document.getElementById('r-queixas').textContent=v('queixas')||'—';
+  document.getElementById('r-nota-instr').textContent=v('instr');
+  document.getElementById('r-nota-aval').textContent=v('aval')||'—';
+  document.getElementById('r-nota-data').textContent=fmtDate(v('dataAval'));
+}
+
+/* ── master update ── */
+function updateAll(){
+  updateTotalBar();
+  updateNormSummary();
+  updateProfile('pgrid');
+  updateProfile('r-pgrid');
+  updateReportTable();
+  updateReportInfo();
+}
+
+// listen to data inputs
+['nome','nasc','esc','prof','dataAval','dur','aval','instr','queixas'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('input',updateAll);
+  document.getElementById(id)?.addEventListener('change',updateAll);
+});
+
+/* ── navigation ── */
+const pageMap={dados:'pg-dados',scores:'pg-scores',perfil:'pg-perfil',relatorio:'pg-relatorio'};
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    const p=tab.dataset.p;
+    document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById(pageMap[p]).classList.add('active');
+    tab.classList.add('active');
+    if(p==='perfil'||p==='relatorio'){
+      updateAll();
+      setTimeout(()=>{drawRadar();},60);
+    }
+  });
+});
+
+/* ── copy text ── */
+function copyText(){
+  const v=id=>document.getElementById(id)?.value||'—';
+  const total=totalScore();
+  const norm=getNorm();
+  let txt=`RELATÓRIO DE RASTREIO COGNITIVO — WINMOTIONAL\nMais Cérebro | Neuropsicologia Preventiva\n${'─'.repeat(52)}\n\n`;
+  txt+=`Nome: ${v('nome')}\nEscolaridade: ${v('esc')} anos\nData: ${fmtDate(v('dataAval'))}\nInstrumento: ${v('instr')}\nAvaliador(a): ${v('aval')}\n\n`;
+  if(norm) txt+=`Grupo normativo: ${norm.ageGroup} anos · Esc. ${norm.edu} anos\nMédia normativa total: ${norm.data.total.m.toFixed(1)} ± ${norm.data.total.sd.toFixed(1)}\n`;
+  txt+=`\nPONTUAÇÃO TOTAL: ${total}/30\n\nRESULTADOS POR DOMÍNIO:\n`;
+  domains.forEach(d=>{
+    const sc=domScore(d);
+    let zStr='';
+    if(norm){const z=zScore(sc,norm.data[d.id].m,norm.data[d.id].sd);zStr=` (z ${z>=0?'+':''}${z.toFixed(2)} · ${classifyZLabel(z)})`;}
+    txt+=`  ${d.name.replace('\n',' ')}: ${sc}/${d.max}${zStr}\n`;
+  });
+  txt+=`\nQUEIXAS: ${v('queixas')}\n`;
+  txt+=`\nINTERPRETAÇÃO:\n${document.getElementById('r-interp')?.textContent||''}\n`;
+  txt+=`\nRECOMENDAÇÕES:\n${document.getElementById('r-rec')?.textContent||''}\n`;
+  txt+=`\nReferência: Freitas et al. (2012). Normative data for the MoCA in a Portuguese sample. Archives of Clinical Neuropsychology, 27, 514–526.\n`;
+  navigator.clipboard.writeText(txt).then(()=>alert('Texto copiado para a área de transferência.'));
+}
+
+// init
+updateAll();
+</script>
+</body>
+</html>
